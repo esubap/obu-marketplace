@@ -160,7 +160,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <div class="d-flex align-items-center gap-2">
                                         <img src="<?= $img ?>" alt="Thumb" class="table-thumb">
                                         <div>
-                                            <a href="<?= base_url('product-details.php?id=' . $prod['id']) ?>" target="_blank" class="fw-bold d-block text-truncate" style="max-width: 170px;">
+                                            <a href="<?= base_url('product-details.php?id=' . $prod['id']) ?>" class="fw-bold d-block text-truncate" style="max-width: 170px;">
                                                 <?= e($prod['title']) ?>
                                             </a>
                                             <span class="small text-muted"><?= render_condition_badge($prod['condition']) ?></span>
@@ -178,7 +178,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td class="small text-muted"><?= date('M j, Y', strtotime($prod['created_at'])) ?></td>
                                 <td>
                                     <div class="d-flex align-items-center gap-1">
-                                        <a href="<?= base_url('product-details.php?id=' . $prod['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="View Details">
+                                        <a href="<?= base_url('product-details.php?id=' . $prod['id']) ?>" class="btn btn-sm btn-outline-secondary" title="View Details">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <?php if ($prod['status'] !== 'active'): ?>

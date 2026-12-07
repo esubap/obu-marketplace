@@ -61,7 +61,8 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                     <div>
                         <div class="small text-muted">Support Email</div>
-                        <strong><?= e(get_setting('contact_email', 'marketplace@obu.edu.et')) ?></strong>
+                        <?php $contactEmail = get_setting('contact_email', 'sesuba21@gmail.com'); ?>
+                        <a href="mailto:<?= e($contactEmail) ?>" class="fw-bold text-decoration-none"><?= e($contactEmail) ?></a>
                     </div>
                 </div>
 
@@ -71,7 +72,8 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                     <div>
                         <div class="small text-muted">Support Desk Hotline</div>
-                        <strong><?= e(get_setting('contact_phone', '+251 25 551 0352')) ?></strong>
+                        <?php $contactPhone = get_setting('contact_phone', '+251903974728'); ?>
+                        <a href="tel:<?= e(preg_replace('/\s+/', '', $contactPhone)) ?>" class="fw-bold text-decoration-none"><?= e($contactPhone) ?></a>
                     </div>
                 </div>
             </div>

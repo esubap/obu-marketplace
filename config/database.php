@@ -199,16 +199,34 @@ class Database {
     }
 
     /**
-     * Auto-migrate column types if necessary (e.g. ensure product_images.image_path and users.profile_image
-     * are MEDIUMTEXT to support serverless Base64 storage)
+     * Auto-migrate column types and apply one-time platform data updates safely.
+     * Cached in session so subsequent page clicks execute with 0 extra DB overhead.
      */
     public static function ensureSchemaCompatibility(): void {
         static $checked = false;
         if ($checked || !self::$instance) return;
         $checked = true;
 
+        $hasSession = (session_status() === PHP_SESSION_ACTIVE);
+        if ($hasSession && !empty($_SESSION['_obu_mig_v3'])) {
+            return;
+        }
+
         try {
-            // Check if product_images table exists
+            // Check persisted migration marker in settings table (1 fast indexed lookup)
+            $settingsTbl = self::$instance->query("SHOW TABLES LIKE 'settings'")->fetch();
+            if ($settingsTbl) {
+                $stmtVer = self::$instance->prepare("SELECT setting_value FROM settings WHERE setting_key = 'app_migration_version' LIMIT 1");
+                $stmtVer->execute();
+                if ($stmtVer->fetchColumn() === '3') {
+                    if ($hasSession) {
+                        $_SESSION['_obu_mig_v3'] = true;
+                    }
+                    return;
+                }
+            }
+
+            // 1. Ensure product_images.image_path supports serverless Base64 Data URIs
             $tblCheck = self::$instance->query("SHOW TABLES LIKE 'product_images'")->fetch();
             if ($tblCheck) {
                 $stmt = self::$instance->query("
@@ -225,7 +243,7 @@ class Database {
                 }
             }
 
-            // Check if users table exists
+            // 2. Ensure users.profile_image supports serverless Base64 Data URIs
             $userCheck = self::$instance->query("SHOW TABLES LIKE 'users'")->fetch();
             if ($userCheck) {
                 $stmtUser = self::$instance->query("
@@ -240,6 +258,58 @@ class Database {
                 if ($userColType && !in_array(strtolower($userColType), ['mediumtext', 'longtext', 'blob', 'mediumblob', 'longblob'])) {
                     self::$instance->exec("ALTER TABLE `users` MODIFY `profile_image` MEDIUMTEXT NULL DEFAULT NULL");
                 }
+
+                // 3. Update System Admin email to sesuba21@gmail.com and phone to +251903974728
+                $stmtDup = self::$instance->prepare("SELECT id FROM users WHERE email = 'sesuba21@gmail.com' AND role != 'admin' LIMIT 1");
+                $stmtDup->execute();
+                $dupId = $stmtDup->fetchColumn();
+                if ($dupId) {
+                    $stmtReassign = self::$instance->prepare("UPDATE users SET email = ? WHERE id = ?");
+                    $stmtReassign->execute(['sesuba21+student' . $dupId . '@gmail.com', $dupId]);
+                }
+
+                self::$instance->exec("
+                    UPDATE users 
+                    SET email = 'sesuba21@gmail.com', phone = '+251903974728'
+                    WHERE role = 'admin'
+                ");
+            }
+
+            // 4. Remove seeded demo products (by exact seed titles, keeping all user-uploaded products)
+            $prodCheck = self::$instance->query("SHOW TABLES LIKE 'products'")->fetch();
+            if ($prodCheck) {
+                $demoTitles = [
+                    'HP Pavilion 15 (Core i5, 8GB RAM, 256GB SSD)',
+                    'Engineering Mathematics by K.A. Stroud (7th Edition)',
+                    'Casio fx-991EX Scientific Calculator',
+                    'Advanced Engineering Mathematics by Erwin Kreyszig 10th Ed',
+                    'HP ProBook 450 G6 Core i5 8th Gen 8GB RAM 256GB SSD',
+                    'Casio fx-991EX ClassWiz Scientific Calculator',
+                    'Samsung Galaxy A14 64GB / 4GB RAM Black',
+                    'Solid Wood Dorm Study Desk & Ergonomic Chair',
+                    'Anker PowerCore 20,000mAh Dual USB Fast Charger',
+                    'Original Nike Mercurial Turf Soccer Shoes (Size 42)',
+                    'White Medical/Lab Coat & Protective Safety Goggles'
+                ];
+                $placeholders = implode(',', array_fill(0, count($demoTitles), '?'));
+                $stmtDelDemo = self::$instance->prepare("DELETE FROM products WHERE title IN ($placeholders)");
+                $stmtDelDemo->execute($demoTitles);
+            }
+
+            // 5. Update platform contact settings and record migration completion
+            if ($settingsTbl) {
+                $stmtSettings = self::$instance->prepare("
+                    INSERT INTO settings (setting_key, setting_value)
+                    VALUES (?, ?)
+                    ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
+                ");
+                $stmtSettings->execute(['contact_email', 'sesuba21@gmail.com']);
+                $stmtSettings->execute(['contact_phone', '+251903974728']);
+                $stmtSettings->execute(['app_migration_version', '3']);
+            }
+
+            if ($hasSession) {
+                $_SESSION['_obu_mig_v3'] = true;
             }
         } catch (Throwable $e) {
             // Silently continue if permissions restrict schema introspection

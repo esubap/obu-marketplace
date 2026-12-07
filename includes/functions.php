@@ -135,6 +135,8 @@ function get_all_categories(): array {
  * Get count of unread messages for logged in user
  */
 function get_unread_message_count(int $userId): int {
+    static $cache = [];
+    if (isset($cache[$userId])) return $cache[$userId];
     if (!db()) return 0;
     try {
         $stmt = db()->prepare("
@@ -144,7 +146,8 @@ function get_unread_message_count(int $userId): int {
             WHERE m.sender_id != ? AND m.is_read = 0 AND (c.buyer_id = ? OR c.seller_id = ?)
         ");
         $stmt->execute([$userId, $userId, $userId]);
-        return (int)$stmt->fetchColumn();
+        $cache[$userId] = (int)$stmt->fetchColumn();
+        return $cache[$userId];
     } catch (Exception $e) {
         return 0;
     }
@@ -154,11 +157,14 @@ function get_unread_message_count(int $userId): int {
  * Get count of unread notifications for logged in user
  */
 function get_unread_notification_count(int $userId): int {
+    static $cache = [];
+    if (isset($cache[$userId])) return $cache[$userId];
     if (!db()) return 0;
     try {
         $stmt = db()->prepare("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0");
         $stmt->execute([$userId]);
-        return (int)$stmt->fetchColumn();
+        $cache[$userId] = (int)$stmt->fetchColumn();
+        return $cache[$userId];
     } catch (Exception $e) {
         return 0;
     }

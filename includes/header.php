@@ -18,6 +18,10 @@ $unreadNotifCount = $currentUser ? get_unread_notification_count($currentUser['i
     <title><?= !empty($pageTitle) ? e($pageTitle) . ' | ' : '' ?><?= e(t('app_name', 'OBU Student Marketplace')) ?></title>
     <meta name="description" content="<?= e(t('sub_tagline')) ?>">
 
+    <!-- CDN Preconnect for faster asset loading -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     
@@ -25,16 +29,16 @@ $unreadNotifCount = $currentUser ? get_unread_notification_count($currentUser['i
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= asset_url('css/style.css') ?>">
-    <link rel="stylesheet" href="<?= asset_url('css/responsive.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/style.css?v=20261207') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/responsive.css?v=20261207') ?>">
     <?php if (!empty($extraCss)): ?>
         <?php foreach ((array)$extraCss as $css): ?>
-            <link rel="stylesheet" href="<?= asset_url('css/' . $css) ?>">
+            <link rel="stylesheet" href="<?= asset_url('css/' . $css . '?v=20261207') ?>" data-obu-extra-css="true">
         <?php endforeach; ?>
     <?php endif; ?>
 
     <!-- Global JavaScript Configuration -->
-    <script>
+    <script data-obu-config="true">
         window.OBU_BASE_URL = "<?= rtrim(base_url(), '/') ?>";
         window.OBU_CSRF_TOKEN = "<?= csrf_token() ?>";
         window.OBU_LANG = "<?= e($activeLang) ?>";
@@ -42,6 +46,11 @@ $unreadNotifCount = $currentUser ? get_unread_notification_count($currentUser['i
     </script>
 </head>
 <body>
+
+<!-- Smooth Navigation Top Progress Bar -->
+<div id="obuNavProgress" aria-hidden="true"></div>
+
+<div id="obuAppShell">
 
 <!-- TOP BAR: University Notice, Theme Selector, Language Selector -->
 <div class="obu-topbar d-none d-md-block">

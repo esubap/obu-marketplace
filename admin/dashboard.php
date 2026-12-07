@@ -339,7 +339,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <div class="d-flex align-items-center gap-2">
                                         <img src="<?= $pImg ?>" alt="Thumb" class="table-thumb" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
                                         <div>
-                                            <a href="<?= base_url('product-details.php?id=' . $pItem['id']) ?>" target="_blank" class="fw-bold d-block text-truncate text-decoration-none" style="max-width: 170px;">
+                                            <a href="<?= base_url('product-details.php?id=' . $pItem['id']) ?>" class="fw-bold d-block text-truncate text-decoration-none" style="max-width: 170px;">
                                                 <?= e($pItem['title']) ?>
                                             </a>
                                             <span class="small text-muted"><?= render_condition_badge($pItem['condition']) ?></span>
@@ -357,7 +357,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <!-- View -->
-                                        <a href="<?= base_url('product-details.php?id=' . $pItem['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="View Product Details">
+                                        <a href="<?= base_url('product-details.php?id=' . $pItem['id']) ?>" class="btn btn-sm btn-outline-secondary" title="View Product Details">
                                             <i class="bi bi-eye"></i>
                                         </a>
 

@@ -143,7 +143,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php if (!empty($rep['product_title'])): ?>
                                         <span class="d-block text-truncate" style="max-width: 200px;">
                                             <i class="bi bi-box-seam text-primary me-1"></i>
-                                            <a href="<?= base_url('product-details.php?id=' . $rep['product_id']) ?>" target="_blank">
+                                            <a href="<?= base_url('product-details.php?id=' . $rep['product_id']) ?>">
                                                 <?= e($rep['product_title']) ?>
                                             </a>
                                         </span>

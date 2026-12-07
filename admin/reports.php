@@ -75,7 +75,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td>
                                     <?php if (!empty($r['product_title'])): ?>
                                         <div class="text-truncate" style="max-width: 180px;">
-                                            <a href="<?= base_url('product-details.php?id=' . $r['product_id']) ?>" target="_blank">
+                                            <a href="<?= base_url('product-details.php?id=' . $r['product_id']) ?>">
                                                 <?= e($r['product_title']) ?>
                                             </a>
                                         </div>

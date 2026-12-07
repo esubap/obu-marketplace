@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['run_install'])) {
         $pdo->exec($sqlContent);
 
         $installSuccess = true;
-        $installMessage = "OBU Student Marketplace database successfully installed! All 15 tables created with default categories, sample products, administrator, and student accounts!";
+        $installMessage = "OBU Student Marketplace database successfully installed! All 15 tables created with default categories, administrator, and student accounts!";
 
     } catch (Exception $e) {
         $installSuccess = false;

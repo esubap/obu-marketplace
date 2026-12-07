@@ -103,7 +103,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <img src="<?= $img ?>" class="rounded" style="width: 64px; height: 64px; object-fit: cover;" alt="Item">
                             <div>
                                 <h6 class="fw-bold mb-0">
-                                    <a href="<?= base_url('product-details.php?id=' . $report['product_id']) ?>" target="_blank">
+                                    <a href="<?= base_url('product-details.php?id=' . $report['product_id']) ?>">
                                         <?= e($report['product_title']) ?>
                                     </a>
                                 </h6>

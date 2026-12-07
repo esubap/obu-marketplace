@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `email` VARCHAR(150) NOT NULL UNIQUE,
   `phone` VARCHAR(30) NOT NULL,
   `password` VARCHAR(255) NOT NULL,
-  `profile_image` VARCHAR(255) DEFAULT NULL,
+  `profile_image` MEDIUMTEXT DEFAULT NULL,
   `role` ENUM('student', 'moderator', 'admin') NOT NULL DEFAULT 'student',
   `status` ENUM('active', 'pending', 'suspended') NOT NULL DEFAULT 'active',
   `preferred_language` VARCHAR(10) NOT NULL DEFAULT 'en',
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS `products` (
 CREATE TABLE IF NOT EXISTS `product_images` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `product_id` INT NOT NULL,
-  `image_path` VARCHAR(255) NOT NULL,
+  `image_path` MEDIUMTEXT NOT NULL,
   `is_primary` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_product_images_pid` (`product_id`),
@@ -239,14 +239,14 @@ CREATE TABLE IF NOT EXISTS `settings` (
 -- SEED DATA (Default Users, Categories, Settings)
 -- ====================================================================
 
--- 1. Default Users (Password for all: password123)
--- Hash: $2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G
+-- 1. Default Users (Password for all: Password123!)
+-- Hash: $2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq
 INSERT INTO `users` (`id`, `full_name`, `student_id`, `university`, `department`, `year_of_study`, `email`, `phone`, `password`, `role`, `status`) VALUES
-(1, 'System Administrator', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'admin@obu.edu.et', '+251911000001', '$2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G', 'admin', 'active'),
-(2, 'Campus Moderator', 'MOD-001', 'Oda Bultum University', 'Student Affairs', 'Staff', 'moderator@obu.edu.et', '+251911000002', '$2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G', 'moderator', 'active'),
-(3, 'Chala Bekele', 'OBU/1042/13', 'Oda Bultum University', 'Computer Science', '4th Year', 'student1@obu.edu.et', '+251912345678', '$2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G', 'student', 'active'),
-(4, 'Hawine Tolosa', 'OBU/2085/14', 'Oda Bultum University', 'Economics', '3rd Year', 'student2@obu.edu.et', '+251923456789', '$2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G', 'student', 'active'),
-(5, 'Yonas Abera', 'OBU/1123/13', 'Oda Bultum University', 'Electrical Engineering', '4th Year', 'yonas@obu.edu.et', '+251934567890', '$2y$12$N3q78FhB1Oa4r9K81yKjUeWfE3pXwV0uBwAov67z0a6s5p1t4Qd6G', 'student', 'active')
+(1, 'System Administrator', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'sesuba21@gmail.com', '+251903974728', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'admin', 'active'),
+(2, 'Campus Moderator', 'MOD-001', 'Oda Bultum University', 'Student Affairs', 'Staff', 'moderator@obu.edu.et', '+251911000002', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'moderator', 'active'),
+(3, 'Chala Bekele', 'OBU/1042/13', 'Oda Bultum University', 'Computer Science', '4th Year', 'student1@obu.edu.et', '+251912345678', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active'),
+(4, 'Hawine Tolosa', 'OBU/2085/14', 'Oda Bultum University', 'Economics', '3rd Year', 'student2@obu.edu.et', '+251923456789', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active'),
+(5, 'Yonas Abera', 'OBU/1123/13', 'Oda Bultum University', 'Electrical Engineering', '4th Year', 'yonas@obu.edu.et', '+251934567890', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active')
 ON DUPLICATE KEY UPDATE `full_name` = VALUES(`full_name`);
 
 -- 2. Categories
@@ -264,14 +264,9 @@ INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES
 ('site_name', 'OBU Student Marketplace'),
 ('university_name', 'Oda Bultum University'),
 ('currency', 'ETB'),
+('contact_email', 'sesuba21@gmail.com'),
+('contact_phone', '+251903974728'),
 ('max_upload_size_mb', '5'),
 ('default_language', 'en'),
 ('allow_registration', '1')
 ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);
-
--- 4. Sample Products
-INSERT INTO `products` (`id`, `user_id`, `category_id`, `title`, `description`, `price`, `condition`, `university`, `location`, `status`) VALUES
-(1, 3, 2, 'HP Pavilion 15 (Core i5, 8GB RAM, 256GB SSD)', 'Clean student laptop in excellent working condition. Battery lasts 4+ hours.', 28500.00, 'Like New', 'Oda Bultum University', 'Main Campus - Library Gate', 'active'),
-(2, 4, 1, 'Engineering Mathematics by K.A. Stroud (7th Edition)', 'Clean textbook with no missing pages. Very helpful for 1st and 2nd year students.', 650.00, 'Good', 'Oda Bultum University', 'Block 12 Dormitory Area', 'active'),
-(3, 5, 2, 'Casio fx-991EX Scientific Calculator', 'Original ClassWiz scientific calculator for engineering and science exams.', 1400.00, 'Brand New', 'Oda Bultum University', 'Technology Faculty Cafe', 'active')
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);

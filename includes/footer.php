@@ -62,8 +62,12 @@
                     </div>
                 </div>
                 <div class="small text-secondary mt-2">
-                    <div><i class="bi bi-envelope me-1"></i> <?= e(get_setting('contact_email', 'marketplace@obu.edu.et')) ?></div>
-                    <div><i class="bi bi-telephone me-1"></i> <?= e(get_setting('contact_phone', '+251 25 551 0352')) ?></div>
+                    <?php 
+                        $cEmail = get_setting('contact_email', 'sesuba21@gmail.com');
+                        $cPhone = get_setting('contact_phone', '+251903974728');
+                    ?>
+                    <div><a href="mailto:<?= e($cEmail) ?>" class="text-secondary text-decoration-none d-inline-block mb-1"><i class="bi bi-envelope me-1"></i> <?= e($cEmail) ?></a></div>
+                    <div><a href="tel:<?= e(preg_replace('/\s+/', '', $cPhone)) ?>" class="text-secondary text-decoration-none d-inline-block"><i class="bi bi-telephone me-1"></i> <?= e($cPhone) ?></a></div>
                 </div>
             </div>
         </div>
@@ -80,16 +84,18 @@
     </div>
 </footer>
 
+</div><!-- /#obuAppShell -->
+
 <!-- Bootstrap 5.3 Bundle JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" data-obu-persist="true"></script>
 
 <!-- Custom JS -->
-<script src="<?= asset_url('js/main.js') ?>"></script>
-<script src="<?= asset_url('js/validation.js') ?>"></script>
-<script src="<?= asset_url('js/marketplace.js') ?>"></script>
+<script src="<?= asset_url('js/main.js?v=20261207') ?>" data-obu-persist="true"></script>
+<script src="<?= asset_url('js/validation.js?v=20261207') ?>" data-obu-persist="true"></script>
+<script src="<?= asset_url('js/marketplace.js?v=20261207') ?>" data-obu-persist="true"></script>
 <?php if (!empty($extraJs)): ?>
     <?php foreach ((array)$extraJs as $js): ?>
-        <script src="<?= asset_url('js/' . $js) ?>"></script>
+        <script src="<?= asset_url('js/' . $js . '?v=20261207') ?>" data-obu-extra-js="true"></script>
     <?php endforeach; ?>
 <?php endif; ?>
 

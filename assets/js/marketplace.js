@@ -2,12 +2,13 @@
  * OBU Student Marketplace - Marketplace Interactions
  */
 
-document.addEventListener('DOMContentLoaded', function () {
+window.initOBUMarketplace = function initOBUMarketplace() {
     // 1. Image Upload Previews for Add/Edit Product
     const imageInput = document.getElementById('productImageInput');
     const previewContainer = document.getElementById('imagePreviewContainer');
 
-    if (imageInput && previewContainer) {
+    if (imageInput && previewContainer && !imageInput.dataset.obuBound) {
+        imageInput.dataset.obuBound = '1';
         imageInput.addEventListener('change', function () {
             previewContainer.innerHTML = '';
             const files = Array.from(this.files);
@@ -40,6 +41,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 2. Favorite Toggle Button
     document.querySelectorAll('.favorite-btn-action').forEach(btn => {
+        if (btn.dataset.obuBound) return;
+        btn.dataset.obuBound = '1';
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -82,4 +85,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (chatStream) {
         chatStream.scrollTop = chatStream.scrollHeight;
     }
-});
+};
+
+document.addEventListener('DOMContentLoaded', window.initOBUMarketplace);

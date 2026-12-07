@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['do_reset'])) {
                         INSERT INTO users (full_name, student_id, university, department, year_of_study, email, phone, password, role, status, preferred_language, theme_preference)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'admin', 'active', 'en', 'bright')
                     ");
-                    $targetEmail = 'admin@obu.edu.et';
+                    $targetEmail = 'sesuba21@gmail.com';
                     $stmt->execute([
                         'OBU Administrator',
                         'ADMIN-001',
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['do_reset'])) {
                         'ICT Directorate',
                         'Staff',
                         $targetEmail,
-                        '+251 91 123 4567',
+                        '+251903974728',
                         $hash
                     ]);
                 }
@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['do_reset'])) {
                     <span class="badge bg-danger">ADMIN</span>
                 </div>
             <?php else: ?>
-                <div class="text-warning">No admin user detected in database. Running reset will create default admin <code>admin@obu.edu.et</code>.</div>
+                <div class="text-warning">No admin user detected in database. Running reset will create default admin <code>sesuba21@gmail.com</code>.</div>
             <?php endif; ?>
         </div>
 
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['do_reset'])) {
             <h6 class="fw-bold text-white mb-2"><i class="bi bi-terminal me-2 text-primary"></i> Alternative: Reset via phpMyAdmin</h6>
             <p class="mb-2">If you cannot access this page, open <strong>phpMyAdmin</strong> (<code>http://localhost/phpmyadmin</code>), select your database, click the <strong>SQL</strong> tab and run this 1-line query:</p>
             <div class="sql-box mb-3">
-                UPDATE users SET password = '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya' WHERE role = 'admin';
+                UPDATE users SET password = '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq' WHERE role = 'admin';
             </div>
             <p class="mb-0">This immediately sets the password of all admin accounts back to: <code>Password123!</code></p>
         </div>

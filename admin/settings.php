@@ -97,13 +97,13 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- Support Email -->
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Support Email</label>
-                    <input type="email" name="contact_email" class="form-control" value="<?= e(get_setting('contact_email', 'marketplace@obu.edu.et')) ?>" required>
+                    <input type="email" name="contact_email" class="form-control" value="<?= e(get_setting('contact_email', 'sesuba21@gmail.com')) ?>" required>
                 </div>
 
                 <!-- Support Phone -->
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Support Hotline</label>
-                    <input type="text" name="contact_phone" class="form-control" value="<?= e(get_setting('contact_phone', '+251 25 551 0352')) ?>" required>
+                    <input type="text" name="contact_phone" class="form-control" value="<?= e(get_setting('contact_phone', '+251903974728')) ?>" required>
                 </div>
 
                 <!-- Campus List -->

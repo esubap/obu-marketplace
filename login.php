@@ -106,9 +106,9 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
                 <div class="d-grid gap-2">
                     <!-- 1. Administrator Account -->
-                    <button type="button" class="btn btn-sm btn-outline-danger text-start p-2 rounded-3" onclick="fillLogin('admin@obu.edu.et', 'Password123!')">
+                    <button type="button" class="btn btn-sm btn-outline-danger text-start p-2 rounded-3" onclick="fillLogin('sesuba21@gmail.com', 'Password123!')">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-shield-lock-fill me-1"></i> <strong>Admin Account:</strong> admin@obu.edu.et</span>
+                            <span><i class="bi bi-shield-lock-fill me-1"></i> <strong>Admin Account:</strong> sesuba21@gmail.com</span>
                             <span class="badge bg-danger">Full Control</span>
                         </div>
                         <small class="text-muted d-block mt-1">Platform management, approve/hide listings, user moderation, settings</small>

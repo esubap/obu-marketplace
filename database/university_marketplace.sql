@@ -244,8 +244,8 @@ INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES
 ('site_name', 'OBU Student Marketplace'),
 ('university_name', 'Oda Bultum University'),
 ('default_currency', 'ETB'),
-('contact_email', 'marketplace@obu.edu.et'),
-('contact_phone', '+251 25 551 0352'),
+('contact_email', 'sesuba21@gmail.com'),
+('contact_phone', '+251903974728'),
 ('campuses_list', 'Main Campus (Chiro), Agricultural Campus, Health Science Campus, Asbe Teferi Campus'),
 ('max_upload_size_mb', '5'),
 ('allowed_extensions', 'jpg,jpeg,png,webp'),
@@ -270,60 +270,14 @@ INSERT INTO `categories` (`id`, `name_en`, `name_am`, `name_om`, `slug`, `icon`,
 ON DUPLICATE KEY UPDATE `name_en` = VALUES(`name_en`);
 
 -- Initial Users (Password for all is 'Password123!')
--- Hash: $2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya
+-- Hash: $2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq
 INSERT INTO `users` (`id`, `full_name`, `student_id`, `university`, `department`, `year_of_study`, `email`, `phone`, `password`, `role`, `status`, `preferred_language`, `theme_preference`) VALUES
-(1, 'Admin', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'admin@obu.edu.et', '+251 91 123 4567', '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya', 'admin', 'active', 'en', 'bright'),
-(2, 'Chala Gemechu', 'OBU/0101/14', 'Oda Bultum University', 'Economics', '3rd Year', 'chala@obu.edu.et', '+251 92 234 5678', '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya', 'student', 'active', 'om', 'light'),
-(3, 'Tolosa Bekele', 'OBU/0452/14', 'Oda Bultum University', 'Computer Science', '3rd Year', 'student@obu.edu.et', '+251 93 345 6789', '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya', 'student', 'active', 'en', 'bright'),
-(4, 'Hanan Mohammed', 'OBU/0889/15', 'Oda Bultum University', 'Software Engineering', '2nd Year', 'student2@obu.edu.et', '+251 94 456 7890', '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya', 'student', 'active', 'am', 'light'),
-(5, 'Yonas Abera', 'OBU/1123/13', 'Oda Bultum University', 'Electrical Engineering', '4th Year', 'student3@obu.edu.et', '+251 95 567 8901', '$2y$10$IYdMLDNPXAK0HK8Eed6J0exh7M.jaYn/7BZQvDfHN9NsgtBSYSyya', 'student', 'active', 'en', 'dark')
+(1, 'Admin', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'sesuba21@gmail.com', '+251903974728', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'admin', 'active', 'en', 'bright'),
+(2, 'Chala Gemechu', 'OBU/0101/14', 'Oda Bultum University', 'Economics', '3rd Year', 'chala@obu.edu.et', '+251 92 234 5678', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active', 'om', 'light'),
+(3, 'Tolosa Bekele', 'OBU/0452/14', 'Oda Bultum University', 'Computer Science', '3rd Year', 'student@obu.edu.et', '+251 93 345 6789', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active', 'en', 'bright'),
+(4, 'Hanan Mohammed', 'OBU/0889/15', 'Oda Bultum University', 'Software Engineering', '2nd Year', 'student2@obu.edu.et', '+251 94 456 7890', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active', 'am', 'light'),
+(5, 'Yonas Abera', 'OBU/1123/13', 'Oda Bultum University', 'Electrical Engineering', '4th Year', 'student3@obu.edu.et', '+251 95 567 8901', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active', 'en', 'dark')
 ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
-
--- Sample Products
-INSERT INTO `products` (`id`, `user_id`, `category_id`, `title`, `description`, `price`, `condition`, `university`, `location`, `contact_preference`, `status`, `views_count`) VALUES
-(1, 3, 1, 'Advanced Engineering Mathematics by Erwin Kreyszig 10th Ed', 'Original hard-cover textbook in great condition. Essential for 2nd and 3rd year engineering students. No torn pages, light pencil highlights on two chapters.', 450.00, 'Good', 'Oda Bultum University', 'Main Campus - Library Entrance', 'internal_message', 'active', 48),
-(2, 4, 3, 'HP ProBook 450 G6 Core i5 8th Gen 8GB RAM 256GB SSD', 'Smooth running laptop with good battery health (lasts 3.5 hours on code compilation and research). Includes original charger. Perfect for CS and Engineering students.', 18500.00, 'Like New', 'Oda Bultum University', 'Main Campus - Block 14 Dorms', 'both', 'active', 125),
-(3, 5, 10, 'Casio fx-991EX ClassWiz Scientific Calculator', 'High-speed scientific calculator with 552 functions. Original Japanese Casio with QR code verification and solar dual-power. Must-have for calculus and physics.', 1250.00, 'Like New', 'Oda Bultum University', 'Technology Campus Gate', 'internal_message', 'active', 72),
-(4, 3, 4, 'Samsung Galaxy A14 64GB / 4GB RAM Black', 'Purchased last semester. Clear screen with tempered glass installed, battery health 100%. Selling because I got a new phone from my brother. Includes case.', 7800.00, 'Good', 'Oda Bultum University', 'Main Campus - Student Cafeteria', 'both', 'active', 89),
-(5, 4, 7, 'Solid Wood Dorm Study Desk & Ergonomic Chair', 'Custom-built wooden study desk with 2 drawers and comfortable padded chair. Fits perfectly into OBU standard dorm room. Pick up at Block 08.', 2400.00, 'Good', 'Oda Bultum University', 'Main Campus - Block 08 Dorm', 'internal_message', 'active', 34),
-(6, 5, 2, 'Anker PowerCore 20,000mAh Dual USB Fast Charger', 'Reliable heavy-duty power bank that charges a smartphone up to 5 times. Very helpful during campus load-shedding and weekend library study sessions.', 1600.00, 'Brand New', 'Oda Bultum University', 'ICT Laboratory Ground Floor', 'internal_message', 'active', 64),
-(7, 3, 8, 'Original Nike Mercurial Turf Soccer Shoes (Size 42)', 'Original football shoes suitable for natural grass and turf campus pitches. Worn only three times in intramural tournament.', 1400.00, 'Like New', 'Oda Bultum University', 'Main Campus - Sports Ground', 'both', 'active', 51),
-(8, 4, 11, 'White Medical/Lab Coat & Protective Safety Goggles', 'Standard OBU Health Sciences lab coat size Medium, 100% thick cotton, clean and washed. Comes with UV anti-fog safety glasses.', 550.00, 'Good', 'Oda Bultum University', 'Health Sciences Campus', 'internal_message', 'active', 42)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- Sample Product Images
-INSERT INTO `product_images` (`product_id`, `image_path`, `is_primary`) VALUES
-(1, 'assets/images/placeholders/book-engineering.svg', 1),
-(2, 'assets/images/placeholders/laptop-hp.svg', 1),
-(3, 'assets/images/placeholders/calculator-casio.svg', 1),
-(4, 'assets/images/placeholders/phone-samsung.svg', 1),
-(5, 'assets/images/placeholders/desk-chair.svg', 1),
-(6, 'assets/images/placeholders/powerbank-anker.svg', 1),
-(7, 'assets/images/placeholders/shoes-football.svg', 1),
-(8, 'assets/images/placeholders/lab-coat.svg', 1);
-
--- Sample Conversation
-INSERT INTO `conversations` (`id`, `product_id`, `buyer_id`, `seller_id`) VALUES
-(1, 1, 4, 3)
-ON DUPLICATE KEY UPDATE `id` = VALUES(`id`);
-
-INSERT INTO `messages` (`conversation_id`, `sender_id`, `message`, `is_read`, `created_at`) VALUES
-(1, 4, 'Hello Tolosa! Is the Kreyszig Mathematics textbook still available for meetup near the library?', 1, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
-(1, 3, 'Hi Hanan! Yes it is. I can meet you tomorrow around 10:30 AM right outside the campus library entrance.', 1, DATE_SUB(NOW(), INTERVAL 1 HOUR)),
-(1, 4, 'Great, thank you! I will see you then.', 0, DATE_SUB(NOW(), INTERVAL 30 MINUTE));
-
--- Sample Purchase Requests (Incoming & Outgoing for student@obu.edu.et)
-INSERT INTO `purchase_requests` (`id`, `product_id`, `buyer_id`, `seller_id`, `message`, `status`, `created_at`) VALUES
-(1, 1, 4, 3, 'I would like to buy the mathematics textbook tomorrow morning at 10:30 AM.', 'pending', NOW()),
-(2, 2, 3, 4, 'Hello Hanan! I am interested in checking out your HP ProBook laptop today after class.', 'pending', NOW())
-ON DUPLICATE KEY UPDATE `id` = VALUES(`id`);
-
--- Sample Favorites
-INSERT INTO `favorites` (`user_id`, `product_id`) VALUES
-(4, 2),
-(4, 3),
-(3, 6)
-ON DUPLICATE KEY UPDATE `user_id` = VALUES(`user_id`);
 
 -- Sample Announcements
 INSERT INTO `announcements` (`id`, `title_en`, `title_am`, `title_om`, `content_en`, `content_am`, `content_om`, `created_by`, `status`) VALUES

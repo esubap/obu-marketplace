@@ -2,10 +2,11 @@
  * OBU Student Marketplace - Client-side Form Validation
  */
 
-document.addEventListener('DOMContentLoaded', function () {
+window.initOBUValidation = function initOBUValidation() {
     // 1. Password Confirmation Check
     const regForm = document.getElementById('registrationForm');
-    if (regForm) {
+    if (regForm && !regForm.dataset.obuBound) {
+        regForm.dataset.obuBound = '1';
         const pwdInput = document.getElementById('reg_password');
         const confirmInput = document.getElementById('reg_confirm_password');
         const meterBar = document.getElementById('passwordMeterBar');
@@ -67,6 +68,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Generic Bootstrap form validation styling
     const forms = document.querySelectorAll('.needs-validation');
     Array.from(forms).forEach(form => {
+        if (form.dataset.obuValBound) return;
+        form.dataset.obuValBound = '1';
         form.addEventListener('submit', event => {
             if (!form.checkValidity()) {
                 event.preventDefault();
@@ -75,4 +78,6 @@ document.addEventListener('DOMContentLoaded', function () {
             form.classList.add('was-validated');
         }, false);
     });
-});
+};
+
+document.addEventListener('DOMContentLoaded', window.initOBUValidation);

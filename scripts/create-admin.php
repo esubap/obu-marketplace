@@ -27,8 +27,8 @@ if (!Database::isConnected()) {
 echo "Enter Administrator Full Name [OBU Admin]: ";
 $name = trim(fgets(STDIN)) ?: "OBU Administrator";
 
-echo "Enter Administrator Email [admin@obu.edu.et]: ";
-$email = strtolower(trim(fgets(STDIN))) ?: "admin@obu.edu.et";
+echo "Enter Administrator Email [sesuba21@gmail.com]: ";
+$email = strtolower(trim(fgets(STDIN))) ?: "sesuba21@gmail.com";
 
 echo "Enter Admin Staff/Student ID [ADMIN-001]: ";
 $studentId = strtoupper(trim(fgets(STDIN))) ?: "ADMIN-001";
@@ -64,7 +64,7 @@ try {
         // Insert new admin
         $stmtIns = $db->prepare("
             INSERT INTO users (full_name, student_id, university, department, year_of_study, email, phone, password, role, status, preferred_language, theme_preference)
-            VALUES (?, ?, 'Oda Bultum University', 'ICT Directorate', 'Staff', ?, '+251 91 123 4567', ?, 'admin', 'active', 'en', 'bright')
+            VALUES (?, ?, 'Oda Bultum University', 'ICT Directorate', 'Staff', ?, '+251903974728', ?, 'admin', 'active', 'en', 'bright')
         ");
         $stmtIns->execute([$name, $studentId, $email, $hash]);
         echo "\nSUCCESS: Administrator account '{$email}' created successfully!\n";
