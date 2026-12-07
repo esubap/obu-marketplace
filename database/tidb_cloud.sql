@@ -96,8 +96,8 @@ CREATE TABLE IF NOT EXISTS `conversations` (
   `product_id` INT NOT NULL,
   `buyer_id` INT NOT NULL,
   `seller_id` INT NOT NULL,
-  `last_message_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY `uniq_conv` (`product_id`, `buyer_id`, `seller_id`),
   INDEX `idx_conversations_buyer` (`buyer_id`),
   INDEX `idx_conversations_seller` (`seller_id`),
@@ -126,11 +126,11 @@ CREATE TABLE IF NOT EXISTS `purchase_requests` (
   `product_id` INT NOT NULL,
   `buyer_id` INT NOT NULL,
   `seller_id` INT NOT NULL,
-  `offered_price` DECIMAL(10,2) NOT NULL,
+  `offered_price` DECIMAL(10,2) DEFAULT 0.00,
   `message` TEXT DEFAULT NULL,
   `meeting_location` VARCHAR(150) DEFAULT NULL,
   `preferred_date` DATE DEFAULT NULL,
-  `status` ENUM('pending', 'accepted', 'declined', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+  `status` ENUM('pending', 'accepted', 'rejected', 'declined', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_pr_product` (`product_id`),
@@ -149,8 +149,8 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   `title` VARCHAR(150) NOT NULL,
   `message` TEXT NOT NULL,
   `type` VARCHAR(50) NOT NULL DEFAULT 'general',
-  `reference_id` INT DEFAULT NULL,
-  `link` VARCHAR(255) DEFAULT NULL,
+  `related_id` INT DEFAULT NULL,
+  `link_url` VARCHAR(255) DEFAULT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_notif_user` (`user_id`),
@@ -163,18 +163,19 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `reporter_id` INT NOT NULL,
   `reported_user_id` INT DEFAULT NULL,
-  `reported_product_id` INT DEFAULT NULL,
-  `reason` ENUM('scam', 'inappropriate', 'counterfeit', 'wrong_category', 'harassment', 'other') NOT NULL,
-  `details` TEXT DEFAULT NULL,
-  `status` ENUM('pending', 'reviewed', 'dismissed', 'action_taken') NOT NULL DEFAULT 'pending',
-  `moderator_notes` TEXT DEFAULT NULL,
+  `product_id` INT DEFAULT NULL,
+  `reason` VARCHAR(100) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `status` ENUM('pending', 'resolved', 'rejected', 'reviewed', 'dismissed', 'action_taken') NOT NULL DEFAULT 'pending',
+  `admin_notes` TEXT DEFAULT NULL,
   `reviewed_by` INT DEFAULT NULL,
   `reviewed_at` DATETIME DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_reports_status` (`status`),
   FOREIGN KEY (`reporter_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`reported_user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
-  FOREIGN KEY (`reported_product_id`) REFERENCES `products`(`id`) ON DELETE SET NULL,
+  FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE SET NULL,
   FOREIGN KEY (`reviewed_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 );
 
@@ -187,8 +188,7 @@ CREATE TABLE IF NOT EXISTS `announcements` (
   `content_en` TEXT NOT NULL,
   `content_am` TEXT NOT NULL,
   `content_om` TEXT NOT NULL,
-  `type` ENUM('general', 'safety', 'system', 'event') NOT NULL DEFAULT 'general',
-  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `status` ENUM('draft', 'published', 'archived') NOT NULL DEFAULT 'published',
   `created_by` INT NOT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE CASCADE
@@ -249,14 +249,10 @@ CREATE TABLE IF NOT EXISTS `settings` (
 -- SEED DATA (Default Users, Categories, Settings)
 -- ====================================================================
 
--- 1. Default Users (Password for all: Password123!)
+-- 1. Default System Administrator (Password: Password123!)
 -- Hash: $2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq
 INSERT INTO `users` (`id`, `full_name`, `student_id`, `university`, `department`, `year_of_study`, `email`, `phone`, `password`, `role`, `status`) VALUES
-(1, 'System Administrator', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'sesuba21@gmail.com', '+251903974728', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'admin', 'active'),
-(2, 'Campus Moderator', 'MOD-001', 'Oda Bultum University', 'Student Affairs', 'Staff', 'moderator@obu.edu.et', '+251911000002', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'moderator', 'active'),
-(3, 'Chala Bekele', 'OBU/1042/13', 'Oda Bultum University', 'Computer Science', '4th Year', 'student1@obu.edu.et', '+251912345678', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active'),
-(4, 'Hawine Tolosa', 'OBU/2085/14', 'Oda Bultum University', 'Economics', '3rd Year', 'student2@obu.edu.et', '+251923456789', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active'),
-(5, 'Yonas Abera', 'OBU/1123/13', 'Oda Bultum University', 'Electrical Engineering', '4th Year', 'yonas@obu.edu.et', '+251934567890', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'student', 'active')
+(1, 'System Administrator', 'ADMIN-001', 'Oda Bultum University', 'ICT Directorate', 'Staff', 'sesuba21@gmail.com', '+251903974728', '$2y$10$pPTRZNsKPRwWFVNJGjDYT.MhteCj/gLO6ks/QoW/11oacHa6sAbtq', 'admin', 'active')
 ON DUPLICATE KEY UPDATE `full_name` = VALUES(`full_name`);
 
 -- 2. Categories

@@ -97,50 +97,8 @@ require_once __DIR__ . '/includes/header.php';
                 <?= t('auth_no_account') ?> 
                 <a href="<?= base_url('register.php') ?>" class="fw-bold text-primary"><?= t('auth_register_here') ?></a>
             </div>
-
-            <!-- Quick Demo Credentials Box (Simplified to 2 Main Roles: Admin & Student) -->
-            <div class="mt-4 pt-3 border-top">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Quick 1-Click Demo Login</span>
-                    <span class="badge bg-success" style="font-size: 0.65rem;">Pass: Password123!</span>
-                </div>
-                <div class="d-grid gap-2">
-                    <!-- 1. Administrator Account -->
-                    <button type="button" class="btn btn-sm btn-outline-danger text-start p-2 rounded-3" onclick="fillLogin('sesuba21@gmail.com', 'Password123!')">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-shield-lock-fill me-1"></i> <strong>Admin Account:</strong> sesuba21@gmail.com</span>
-                            <span class="badge bg-danger">Full Control</span>
-                        </div>
-                        <small class="text-muted d-block mt-1">Platform management, approve/hide listings, user moderation, settings</small>
-                    </button>
-
-                    <!-- 2. Student Account (Unified Buy & Sell) -->
-                    <button type="button" class="btn btn-sm btn-outline-primary text-start p-2 rounded-3" onclick="fillLogin('student@obu.edu.et', 'Password123!')">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-mortarboard-fill me-1"></i> <strong>Student Account:</strong> student@obu.edu.et</span>
-                            <span class="badge bg-primary">Buy & Sell All-in-One</span>
-                        </div>
-                        <small class="text-muted d-block mt-1">Upload items to sell, browse catalog, send purchase offers, internal chat</small>
-                    </button>
-
-                    <!-- Optional Student 2 for Testing Peer Trades -->
-                    <button type="button" class="btn btn-sm btn-outline-secondary text-start py-1 px-2 rounded-2" onclick="fillLogin('student2@obu.edu.et', 'Password123!')">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="small"><i class="bi bi-person me-1"></i> <strong>Peer Student:</strong> student2@obu.edu.et</span>
-                            <span class="badge bg-secondary" style="font-size: 0.65rem;">Peer Trading / Chat</span>
-                        </div>
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 </div>
-
-<script>
-function fillLogin(id, pwd) {
-    document.getElementById('login_identifier').value = id;
-    document.getElementById('login_password').value = pwd;
-}
-</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

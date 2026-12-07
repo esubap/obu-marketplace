@@ -70,7 +70,7 @@ if (db() && $convId > 0) {
             JOIN products p ON c.product_id = p.id
             JOIN users u_other ON (CASE WHEN c.buyer_id = ? THEN c.seller_id ELSE c.buyer_id END) = u_other.id
             WHERE c.buyer_id = ? OR c.seller_id = ?
-            ORDER BY c.updated_at DESC
+            ORDER BY COALESCE(c.updated_at, c.created_at) DESC
         ");
         $stmtList->execute([$userId, $userId, $userId, $userId]);
         $allConversations = $stmtList->fetchAll();

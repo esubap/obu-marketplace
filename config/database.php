@@ -207,7 +207,7 @@ class Database {
         if ($checked || !self::$instance) return;
         $checked = true;
 
-        $migMarker = '/tmp/.obu_mig_' . md5(self::$host . '|' . self::$dbname) . '_v4';
+        $migMarker = '/tmp/.obu_mig_' . md5(self::$host . '|' . self::$dbname) . '_v5';
         if (@is_file($migMarker)) {
             return;
         }
@@ -218,7 +218,7 @@ class Database {
             if ($settingsTbl) {
                 $stmtVer = self::$instance->prepare("SELECT setting_value FROM settings WHERE setting_key = 'app_migration_version' LIMIT 1");
                 $stmtVer->execute();
-                if ($stmtVer->fetchColumn() === '4') {
+                if ($stmtVer->fetchColumn() === '5') {
                     @file_put_contents($migMarker, '1');
                     return;
                 }
@@ -282,6 +282,77 @@ class Database {
                 ");
             }
 
+            // 0d. Align conversations, purchase_requests, notifications, reports, and announcements schemas
+            $convTbl = self::$instance->query("SHOW TABLES LIKE 'conversations'")->fetch();
+            if ($convTbl) {
+                $convCols = self::$instance->query("SHOW COLUMNS FROM `conversations`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('updated_at', $convCols)) {
+                    self::$instance->exec("ALTER TABLE `conversations` ADD COLUMN `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
+                    if (in_array('last_message_at', $convCols)) {
+                        self::$instance->exec("UPDATE `conversations` SET `updated_at` = COALESCE(`last_message_at`, `created_at`)");
+                    }
+                }
+            }
+
+            $prReqTbl = self::$instance->query("SHOW TABLES LIKE 'purchase_requests'")->fetch();
+            if ($prReqTbl) {
+                $prReqCols = self::$instance->query("SHOW COLUMNS FROM `purchase_requests`")->fetchAll(PDO::FETCH_COLUMN);
+                if (in_array('offered_price', $prReqCols)) {
+                    self::$instance->exec("ALTER TABLE `purchase_requests` MODIFY `offered_price` DECIMAL(10,2) DEFAULT 0.00");
+                }
+                self::$instance->exec("ALTER TABLE `purchase_requests` MODIFY `status` ENUM('pending', 'accepted', 'rejected', 'declined', 'cancelled', 'completed') NOT NULL DEFAULT 'pending'");
+            }
+
+            $notifTbl = self::$instance->query("SHOW TABLES LIKE 'notifications'")->fetch();
+            if ($notifTbl) {
+                $notifCols = self::$instance->query("SHOW COLUMNS FROM `notifications`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('related_id', $notifCols)) {
+                    self::$instance->exec("ALTER TABLE `notifications` ADD COLUMN `related_id` INT DEFAULT NULL");
+                    if (in_array('reference_id', $notifCols)) {
+                        self::$instance->exec("UPDATE `notifications` SET `related_id` = `reference_id` WHERE `related_id` IS NULL");
+                    }
+                }
+                if (!in_array('link_url', $notifCols)) {
+                    self::$instance->exec("ALTER TABLE `notifications` ADD COLUMN `link_url` VARCHAR(255) DEFAULT NULL");
+                    if (in_array('link', $notifCols)) {
+                        self::$instance->exec("UPDATE `notifications` SET `link_url` = `link` WHERE `link_url` IS NULL");
+                    }
+                }
+            }
+
+            $repTbl = self::$instance->query("SHOW TABLES LIKE 'reports'")->fetch();
+            if ($repTbl) {
+                $repCols = self::$instance->query("SHOW COLUMNS FROM `reports`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('product_id', $repCols)) {
+                    self::$instance->exec("ALTER TABLE `reports` ADD COLUMN `product_id` INT DEFAULT NULL");
+                    if (in_array('reported_product_id', $repCols)) {
+                        self::$instance->exec("UPDATE `reports` SET `product_id` = `reported_product_id` WHERE `product_id` IS NULL");
+                    }
+                }
+                if (!in_array('description', $repCols)) {
+                    self::$instance->exec("ALTER TABLE `reports` ADD COLUMN `description` TEXT DEFAULT NULL");
+                    if (in_array('details', $repCols)) {
+                        self::$instance->exec("UPDATE `reports` SET `description` = `details` WHERE `description` IS NULL");
+                    }
+                }
+                if (!in_array('admin_notes', $repCols)) {
+                    self::$instance->exec("ALTER TABLE `reports` ADD COLUMN `admin_notes` TEXT DEFAULT NULL");
+                }
+                if (!in_array('updated_at', $repCols)) {
+                    self::$instance->exec("ALTER TABLE `reports` ADD COLUMN `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
+                }
+                self::$instance->exec("ALTER TABLE `reports` MODIFY `reason` VARCHAR(100) NOT NULL");
+                self::$instance->exec("ALTER TABLE `reports` MODIFY `status` ENUM('pending', 'resolved', 'rejected', 'reviewed', 'dismissed', 'action_taken') NOT NULL DEFAULT 'pending'");
+            }
+
+            $annTbl = self::$instance->query("SHOW TABLES LIKE 'announcements'")->fetch();
+            if ($annTbl) {
+                $annCols = self::$instance->query("SHOW COLUMNS FROM `announcements`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('status', $annCols)) {
+                    self::$instance->exec("ALTER TABLE `announcements` ADD COLUMN `status` ENUM('draft', 'published', 'archived') NOT NULL DEFAULT 'published'");
+                }
+            }
+
             // 1. Ensure product_images.image_path supports serverless Base64 Data URIs
             $tblCheck = self::$instance->query("SHOW TABLES LIKE 'product_images'")->fetch();
             if ($tblCheck) {
@@ -329,6 +400,22 @@ class Database {
                     SET email = 'sesuba21@gmail.com', phone = '+251903974728'
                     WHERE role = 'admin'
                 ");
+
+                // 3b. Remove seeded demo non-admin accounts (only real registered users should appear)
+                $demoUsers = [
+                    ['student1@obu.edu.et', 'OBU/1042/13'],
+                    ['student2@obu.edu.et', 'OBU/2085/14'],
+                    ['yonas@obu.edu.et',    'OBU/1123/13'],
+                    ['moderator@obu.edu.et','MOD-001'],
+                    ['chala@obu.edu.et',    'OBU/0101/14'],
+                    ['student@obu.edu.et',  'OBU/0452/14'],
+                    ['student2@obu.edu.et', 'OBU/0889/15'],
+                    ['student3@obu.edu.et', 'OBU/1123/13']
+                ];
+                $stmtDelDemoUser = self::$instance->prepare("DELETE FROM users WHERE email = ? AND student_id = ? AND role != 'admin'");
+                foreach ($demoUsers as $du) {
+                    $stmtDelDemoUser->execute([$du[0], $du[1]]);
+                }
             }
 
             // 4. Remove seeded demo products (by exact seed titles, keeping all user-uploaded products)
@@ -361,7 +448,7 @@ class Database {
                 ");
                 $stmtSettings->execute(['contact_email', 'sesuba21@gmail.com']);
                 $stmtSettings->execute(['contact_phone', '+251903974728']);
-                $stmtSettings->execute(['app_migration_version', '4']);
+                $stmtSettings->execute(['app_migration_version', '5']);
             }
 
             @file_put_contents($migMarker, '1');
