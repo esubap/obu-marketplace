@@ -168,7 +168,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <i class="bi bi-shop fs-5"></i>
                                 </div>
                                 <div>
-                                    <h5 class="fw-bold mb-0">Selling Hub (እቃ መሸጫ / Gurgurtaa)</h5>
+                                    <h5 class="fw-bold mb-0"><?= t('selling_hub', 'Selling Hub') ?></h5>
                                     <small class="text-muted">Upload and manage items you want to sell</small>
                                 </div>
                             </div>
@@ -229,7 +229,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <i class="bi bi-bag-heart fs-5"></i>
                                 </div>
                                 <div>
-                                    <h5 class="fw-bold mb-0">Buying Hub (እቃ መግዣ / Bittaa)</h5>
+                                    <h5 class="fw-bold mb-0"><?= t('buying_hub', 'Buying Hub') ?></h5>
                                     <small class="text-muted">Browse items, sent offers & saved favorites</small>
                                 </div>
                             </div>

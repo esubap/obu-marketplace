@@ -208,6 +208,8 @@ return [
     'recent_messages' => 'Marii Dhiheenyaa',
     'recent_requests' => 'Gaaffii Bittaa Dhiheenyaa',
     'quick_actions' => 'Tarkaanfiiwwan Ariifachiisoo',
+    'selling_hub' => 'Wiirtuu Gurgurtaa',
+    'buying_hub' => 'Wiirtuu Bittaa',
 
     // Messaging
     'messages_title' => 'Ergaawwan Keessoo',

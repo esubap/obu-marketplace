@@ -208,6 +208,8 @@ return [
     'recent_messages' => 'የቅርብ ጊዜ ውይይቶች',
     'recent_requests' => 'የቅርብ ጊዜ የግዢ ጥያቄዎች',
     'quick_actions' => 'ፈጣን እርምጃዎች',
+    'selling_hub' => 'እቃ መሸጫ',
+    'buying_hub' => 'እቃ መግዣ',
 
     // Messaging
     'messages_title' => 'የውስጥ መልዕክቶች',

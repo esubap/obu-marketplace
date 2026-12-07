@@ -208,6 +208,8 @@ return [
     'recent_messages' => 'Recent Conversations',
     'recent_requests' => 'Recent Purchase Requests',
     'quick_actions' => 'Quick Actions',
+    'selling_hub' => 'Selling Hub',
+    'buying_hub' => 'Buying Hub',
 
     // Messaging
     'messages_title' => 'Internal Messages',
