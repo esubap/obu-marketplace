@@ -474,6 +474,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <th>ID</th>
                                 <th>Department</th>
                                 <th>Status</th>
+                                <th class="text-end">Password</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -489,6 +490,11 @@ require_once __DIR__ . '/../includes/header.php';
                                         <span class="badge bg-<?= $st['status'] === 'active' ? 'success' : 'danger' ?> rounded-pill">
                                             <?= ucfirst($st['status']) ?>
                                         </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="<?= base_url('admin/students.php?reset_id=' . (int)$st['id']) ?>" class="btn btn-sm btn-outline-primary py-0.5 px-2" title="Give / Reset Password">
+                                            <i class="bi bi-key-fill"></i> Give Pass
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

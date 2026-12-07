@@ -19,15 +19,18 @@ date_default_timezone_set('Africa/Addis_Ababa');
 // Load Core Configurations
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/database.php';
+require_once BASE_DIR . '/includes/session.php';
 
 // Secure Session Configuration
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_only_cookies', 1);
     ini_set('session.use_strict_mode', 1);
+    ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME_SECONDS);
     
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
         || (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)
-        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+        || (!empty($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on');
 
     session_set_cookie_params([
         'lifetime' => SESSION_LIFETIME_SECONDS,
@@ -37,6 +40,12 @@ if (session_status() === PHP_SESSION_NONE) {
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
+
+    // Use database-backed sessions when DB is connected (critical for Vercel serverless)
+    if (function_exists('db') && db() instanceof PDO) {
+        $sessionHandler = new DbSessionHandler(db(), SESSION_LIFETIME_SECONDS);
+        session_set_save_handler($sessionHandler, true);
+    }
 
     session_start();
 }

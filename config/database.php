@@ -199,16 +199,16 @@ class Database {
     }
 
     /**
-     * Auto-migrate column types and apply one-time platform data updates safely.
-     * Cached in session so subsequent page clicks execute with 0 extra DB overhead.
+     * Auto-migrate column types, session/reset tables, and one-time platform updates safely.
+     * Cached in container /tmp and DB settings so subsequent requests execute with 0 extra DB overhead.
      */
     public static function ensureSchemaCompatibility(): void {
         static $checked = false;
         if ($checked || !self::$instance) return;
         $checked = true;
 
-        $hasSession = (session_status() === PHP_SESSION_ACTIVE);
-        if ($hasSession && !empty($_SESSION['_obu_mig_v3'])) {
+        $migMarker = '/tmp/.obu_mig_' . md5(self::$host . '|' . self::$dbname) . '_v4';
+        if (@is_file($migMarker)) {
             return;
         }
 
@@ -218,12 +218,68 @@ class Database {
             if ($settingsTbl) {
                 $stmtVer = self::$instance->prepare("SELECT setting_value FROM settings WHERE setting_key = 'app_migration_version' LIMIT 1");
                 $stmtVer->execute();
-                if ($stmtVer->fetchColumn() === '3') {
-                    if ($hasSession) {
-                        $_SESSION['_obu_mig_v3'] = true;
-                    }
+                if ($stmtVer->fetchColumn() === '4') {
+                    @file_put_contents($migMarker, '1');
                     return;
                 }
+            }
+
+            // 0. Ensure persistent php_sessions table exists (fixes Vercel stateless serverless logouts)
+            self::$instance->exec("
+                CREATE TABLE IF NOT EXISTS `php_sessions` (
+                    `id` VARCHAR(128) NOT NULL PRIMARY KEY,
+                    `data` MEDIUMTEXT NOT NULL,
+                    `last_accessed` INT UNSIGNED NOT NULL,
+                    INDEX `idx_php_sessions_last` (`last_accessed`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            ");
+
+            // 0b. Ensure password_resets matches application schema (user_id, token_hash, expires_at, used_at)
+            $prTbl = self::$instance->query("SHOW TABLES LIKE 'password_resets'")->fetch();
+            $needsPrRecreate = !$prTbl;
+            if ($prTbl) {
+                $cols = self::$instance->query("SHOW COLUMNS FROM `password_resets`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('user_id', $cols) || !in_array('token_hash', $cols) || !in_array('used_at', $cols)) {
+                    $needsPrRecreate = true;
+                }
+            }
+            if ($needsPrRecreate) {
+                self::$instance->exec("DROP TABLE IF EXISTS `password_resets`");
+                self::$instance->exec("
+                    CREATE TABLE `password_resets` (
+                        `id` INT AUTO_INCREMENT PRIMARY KEY,
+                        `user_id` INT NOT NULL,
+                        `token_hash` VARCHAR(64) NOT NULL,
+                        `expires_at` DATETIME NOT NULL,
+                        `used_at` DATETIME DEFAULT NULL,
+                        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        INDEX `idx_reset_token` (`token_hash`),
+                        FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                ");
+            }
+
+            // 0c. Ensure login_attempts matches application schema (email, ip_address, attempted_at)
+            $laTbl = self::$instance->query("SHOW TABLES LIKE 'login_attempts'")->fetch();
+            $needsLaRecreate = !$laTbl;
+            if ($laTbl) {
+                $laCols = self::$instance->query("SHOW COLUMNS FROM `login_attempts`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('email', $laCols) || !in_array('attempted_at', $laCols)) {
+                    $needsLaRecreate = true;
+                }
+            }
+            if ($needsLaRecreate) {
+                self::$instance->exec("DROP TABLE IF EXISTS `login_attempts`");
+                self::$instance->exec("
+                    CREATE TABLE `login_attempts` (
+                        `id` INT AUTO_INCREMENT PRIMARY KEY,
+                        `email` VARCHAR(150) NOT NULL,
+                        `ip_address` VARCHAR(45) NOT NULL,
+                        `attempted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        INDEX `idx_login_ip` (`ip_address`),
+                        INDEX `idx_login_email` (`email`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                ");
             }
 
             // 1. Ensure product_images.image_path supports serverless Base64 Data URIs
@@ -305,12 +361,10 @@ class Database {
                 ");
                 $stmtSettings->execute(['contact_email', 'sesuba21@gmail.com']);
                 $stmtSettings->execute(['contact_phone', '+251903974728']);
-                $stmtSettings->execute(['app_migration_version', '3']);
+                $stmtSettings->execute(['app_migration_version', '4']);
             }
 
-            if ($hasSession) {
-                $_SESSION['_obu_mig_v3'] = true;
-            }
+            @file_put_contents($migMarker, '1');
         } catch (Throwable $e) {
             // Silently continue if permissions restrict schema introspection
         }

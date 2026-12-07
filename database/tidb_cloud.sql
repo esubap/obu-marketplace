@@ -210,21 +210,31 @@ CREATE TABLE IF NOT EXISTS `activity_logs` (
 -- 13. PASSWORD RESETS TABLE
 CREATE TABLE IF NOT EXISTS `password_resets` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `email` VARCHAR(150) NOT NULL,
-  `token` VARCHAR(100) NOT NULL,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `user_id` INT NOT NULL,
+  `token_hash` VARCHAR(64) NOT NULL,
   `expires_at` DATETIME NOT NULL,
-  INDEX `idx_resets_token` (`token`),
-  INDEX `idx_resets_email` (`email`)
+  `used_at` DATETIME DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_reset_token` (`token_hash`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 );
 
 -- 14. LOGIN ATTEMPTS TABLE
 CREATE TABLE IF NOT EXISTS `login_attempts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `email` VARCHAR(150) NOT NULL,
   `ip_address` VARCHAR(45) NOT NULL,
-  `email_attempted` VARCHAR(150) NOT NULL,
-  `attempt_time` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX `idx_attempts_ip_time` (`ip_address`, `attempt_time`)
+  `attempted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_login_ip` (`ip_address`),
+  INDEX `idx_login_email` (`email`)
+);
+
+-- 15. PHP SESSIONS TABLE (Serverless Session Persistence)
+CREATE TABLE IF NOT EXISTS `php_sessions` (
+  `id` VARCHAR(128) NOT NULL PRIMARY KEY,
+  `data` MEDIUMTEXT NOT NULL,
+  `last_accessed` INT UNSIGNED NOT NULL,
+  INDEX `idx_php_sessions_last` (`last_accessed`)
 );
 
 -- 15. SETTINGS TABLE

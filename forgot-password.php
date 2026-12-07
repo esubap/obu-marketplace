@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = t('error_database');
     } else {
         try {
-            $stmt = db()->prepare("SELECT id, full_name, email FROM users WHERE email = ? OR student_id = ?");
-            $stmt->execute([$identifier, $identifier]);
+            $stmt = db()->prepare("SELECT id, full_name, email FROM users WHERE email = ? OR student_id = ? OR full_name = ? LIMIT 1");
+            $stmt->execute([$identifier, $identifier, $identifier]);
             $user = $stmt->fetch();
 
             if ($user) {
